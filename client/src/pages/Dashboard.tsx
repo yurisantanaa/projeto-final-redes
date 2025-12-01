@@ -226,7 +226,7 @@ function ServiceCard({ service }: { service: any }) {
               <>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Uptime (24h):</span>
-                  <span className="font-semibold">{stats.uptime?.toFixed(2)}%</span>
+                  <span className="font-semibold">{typeof stats.uptime === 'string' ? parseFloat(stats.uptime).toFixed(2) : stats.uptime?.toFixed(2)}%</span>
                 </div>
                 {stats.avgLatency && (
                   <div className="flex justify-between">
