@@ -4,32 +4,53 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import Home from "./pages/Home";
+import DashboardLayout from "./components/DashboardLayout";
+import Dashboard from "./pages/Dashboard";
+import ServiceDetails from "./pages/ServiceDetails";
+import Services from "./pages/Services";
+import Alerts from "./pages/Alerts";
+import Security from "./pages/Security";
 
 function Router() {
-  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
+      <Route path="/">
+        <DashboardLayout>
+          <Dashboard />
+        </DashboardLayout>
+      </Route>
+      <Route path="/services/:id">
+        {(params) => (
+          <DashboardLayout>
+            <ServiceDetails />
+          </DashboardLayout>
+        )}
+      </Route>
+      <Route path="/services">
+        <DashboardLayout>
+          <Services />
+        </DashboardLayout>
+      </Route>
+      <Route path="/alerts">
+        <DashboardLayout>
+          <Alerts />
+        </DashboardLayout>
+      </Route>
+      <Route path="/security">
+        <DashboardLayout>
+          <Security />
+        </DashboardLayout>
+      </Route>
+      <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
   );
 }
 
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
-
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
+      <ThemeProvider defaultTheme="dark">
         <TooltipProvider>
           <Toaster />
           <Router />
