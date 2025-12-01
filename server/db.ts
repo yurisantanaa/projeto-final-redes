@@ -179,9 +179,9 @@ export async function getMetricsByService(
     .limit(limit);
 }
 
-export async function getLatestMetricByService(serviceId: number): Promise<Metric | undefined> {
+export async function getLatestMetricByService(serviceId: number): Promise<Metric | null> {
   const db = await getDb();
-  if (!db) return undefined;
+  if (!db) return null;
   
   const result = await db.select()
     .from(metrics)
@@ -189,7 +189,7 @@ export async function getLatestMetricByService(serviceId: number): Promise<Metri
     .orderBy(desc(metrics.timestamp))
     .limit(1);
     
-  return result[0];
+  return result[0] || null;
 }
 
 export async function getMetricsStats(serviceId: number, hours: number = 24) {

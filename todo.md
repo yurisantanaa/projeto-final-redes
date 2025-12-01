@@ -79,3 +79,7 @@
 - [x] Página de alertas
 - [x] Página de segurança
 - [x] Gerenciamento de serviços
+
+
+## Correções de Bugs
+- [x] Corrigir erro "data is undefined" na query metrics.getLatest quando não há métricas
