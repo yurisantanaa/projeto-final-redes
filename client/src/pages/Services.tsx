@@ -1,4 +1,5 @@
 import { trpc } from "@/lib/trpc";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,10 +14,13 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 export default function Services() {
-  const { data: services, isLoading } = trpc.services.list.useQuery();
+  const { user, loading: authLoading } = useAuth();
+  const { data: services, isLoading } = trpc.services.list.useQuery(undefined, {
+    enabled: !!user && !authLoading,
+  });
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 
-  if (isLoading) {
+  if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">

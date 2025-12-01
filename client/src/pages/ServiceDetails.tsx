@@ -1,4 +1,5 @@
 import { trpc } from "@/lib/trpc";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,27 +11,47 @@ import { LineChart, Line, AreaChart, Area, BarChart, Bar, XAxis, YAxis, Cartesia
 import { format } from "date-fns";
 
 export default function ServiceDetails() {
+  const { user, loading: authLoading } = useAuth();
   const params = useParams();
   const serviceId = Number(params.id);
   const [timeRange, setTimeRange] = useState<24 | 168 | 720>(24); // 24h, 7d, 30d
 
-  const { data: service, isLoading: serviceLoading } = trpc.services.getById.useQuery({ id: serviceId });
-  const { data: stats } = trpc.metrics.getStats.useQuery({ serviceId, hours: timeRange });
-  const { data: latestMetric } = trpc.metrics.getLatest.useQuery({ serviceId });
-  const { data: alerts } = trpc.alerts.getByService.useQuery({ serviceId, limit: 50 });
-  const { data: vulnerabilities } = trpc.vulnerabilities.getByService.useQuery({ serviceId });
+  const queryEnabled = !!user && !authLoading;
+  const { data: service, isLoading: serviceLoading } = trpc.services.getById.useQuery(
+    { id: serviceId },
+    { enabled: queryEnabled }
+  );
+  const { data: stats } = trpc.metrics.getStats.useQuery(
+    { serviceId, hours: timeRange },
+    { enabled: queryEnabled }
+  );
+  const { data: latestMetric } = trpc.metrics.getLatest.useQuery(
+    { serviceId },
+    { enabled: queryEnabled }
+  );
+  const { data: alerts } = trpc.alerts.getByService.useQuery(
+    { serviceId, limit: 50 },
+    { enabled: queryEnabled }
+  );
+  const { data: vulnerabilities } = trpc.vulnerabilities.getByService.useQuery(
+    { serviceId },
+    { enabled: queryEnabled }
+  );
 
   const startTime = useMemo(() => new Date(Date.now() - timeRange * 60 * 60 * 1000), [timeRange]);
   const endTime = useMemo(() => new Date(), []);
 
-  const { data: metrics } = trpc.metrics.getByService.useQuery({
-    serviceId,
-    startTime,
-    endTime,
-    limit: 1000,
-  });
+  const { data: metrics } = trpc.metrics.getByService.useQuery(
+    {
+      serviceId,
+      startTime,
+      endTime,
+      limit: 1000,
+    },
+    { enabled: queryEnabled }
+  );
 
-  if (serviceLoading) {
+  if (authLoading || serviceLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">

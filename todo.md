@@ -83,3 +83,5 @@
 
 ## Correções de Bugs
 - [x] Corrigir erro "data is undefined" na query metrics.getLatest quando não há métricas
+
+- [x] Corrigir erro "Unexpected token '<', "<!doctype "... is not valid JSON" causado por timing de autenticação

@@ -1,4 +1,5 @@
 import { trpc } from "@/lib/trpc";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -6,7 +7,10 @@ import { AlertCircle, CheckCircle, Clock } from "lucide-react";
 import { format } from "date-fns";
 
 export default function Alerts() {
-  const { data: activeAlerts, isLoading } = trpc.alerts.listActive.useQuery();
+  const { user, loading: authLoading } = useAuth();
+  const { data: activeAlerts, isLoading } = trpc.alerts.listActive.useQuery(undefined, {
+    enabled: !!user && !authLoading,
+  });
   const utils = trpc.useUtils();
 
   const resolveMutation = trpc.alerts.resolve.useMutation({
@@ -15,7 +19,7 @@ export default function Alerts() {
     },
   });
 
-  if (isLoading) {
+  if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
@@ -123,7 +127,11 @@ export default function Alerts() {
 }
 
 function AlertCard({ alert, onResolve }: { alert: any; onResolve: () => void }) {
-  const { data: service } = trpc.services.getById.useQuery({ id: alert.serviceId });
+  const { user, loading: authLoading } = useAuth();
+  const { data: service } = trpc.services.getById.useQuery(
+    { id: alert.serviceId },
+    { enabled: !!user && !authLoading }
+  );
 
   return (
     <Card>

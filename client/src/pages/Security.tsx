@@ -7,9 +7,14 @@ import { format } from "date-fns";
 import { useAuth } from "@/_core/hooks/useAuth";
 
 export default function Security() {
-  const { user } = useAuth();
-  const { data: securityLogs, isLoading } = trpc.security.listLogs.useQuery({ limit: 100 });
-  const { data: unacknowledged } = trpc.security.listUnacknowledged.useQuery();
+  const { user, loading: authLoading } = useAuth();
+  const { data: securityLogs, isLoading } = trpc.security.listLogs.useQuery(
+    { limit: 100 },
+    { enabled: !!user && !authLoading }
+  );
+  const { data: unacknowledged } = trpc.security.listUnacknowledged.useQuery(undefined, {
+    enabled: !!user && !authLoading,
+  });
   const utils = trpc.useUtils();
 
   const acknowledgeMutation = trpc.security.acknowledge.useMutation({
@@ -18,7 +23,7 @@ export default function Security() {
     },
   });
 
-  if (isLoading) {
+  if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">

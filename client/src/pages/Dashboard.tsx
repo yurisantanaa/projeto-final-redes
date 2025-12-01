@@ -1,4 +1,5 @@
 import { trpc } from "@/lib/trpc";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -6,9 +7,16 @@ import { AlertCircle, CheckCircle, Clock, Server, Database, Globe, Mail, AlertTr
 import { Link } from "wouter";
 
 export default function Dashboard() {
-  const { data: services, isLoading: servicesLoading } = trpc.services.list.useQuery();
-  const { data: activeAlerts } = trpc.alerts.listActive.useQuery();
-  const { data: securityLogs } = trpc.security.listUnacknowledged.useQuery();
+  const { user, loading: authLoading } = useAuth();
+  const { data: services, isLoading: servicesLoading } = trpc.services.list.useQuery(undefined, {
+    enabled: !!user && !authLoading,
+  });
+  const { data: activeAlerts } = trpc.alerts.listActive.useQuery(undefined, {
+    enabled: !!user && !authLoading,
+  });
+  const { data: securityLogs } = trpc.security.listUnacknowledged.useQuery(undefined, {
+    enabled: !!user && !authLoading,
+  });
 
   const getServiceIcon = (type: string) => {
     switch (type) {
@@ -30,7 +38,7 @@ export default function Dashboard() {
     }
   };
 
-  if (servicesLoading) {
+  if (authLoading || servicesLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
